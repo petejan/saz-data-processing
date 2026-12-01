@@ -180,7 +180,7 @@ function gen_trap_netcdf(data_file)
         create_time = datestr(datetime(), 'yyyymmdd');
         mooring = regexp(deployment{1}, '[^-]*', 'match', 'once');
         fn = ['IMOS_DWM-SOTS_KF_' start_time '_' mooring '_FV01_' deployment{1} '-' inst '-' num2str(d) 'm_END-' end_time '_C-' create_time '.nc'];
-        ncid = netcdf.create([f.folder '/' fn], cmode);
+        ncid = netcdf.create(['netCDF' '/' fn], cmode);
         disp(['output file ' fn])
 
         % sort the attributes
