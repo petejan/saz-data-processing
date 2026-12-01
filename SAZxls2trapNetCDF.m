@@ -83,7 +83,7 @@ function gen_trap_netcdf(data_file)
     % make a file for all unique depths
     for didx = 1:size(d_u,1)
         d = d_u(didx);
-        disp(d)
+        % disp(d)
 
         sample_msk = sample_msk_all & (str2double(data.depth_nominal) == d);
         depth_nominal = str2double(data.depth_nominal(sample_msk));
@@ -125,7 +125,13 @@ function gen_trap_netcdf(data_file)
         % add variable (this file specific) attributes
         var_names = {'deployment', 'name', 'type', 'value'};
         
-        history = [now_char ' : created from : ' f.name ' datestamp : ' char(datetime(f.datenum, 'ConvertFrom', 'datenum', 'Format', 'yyyy-MM-dd HH:mm:ss'))];
+        history = '';
+        idx_hist = find(strcmp(globs.name, 'history'));
+        if (numel(idx_hist) > 0)
+            history = [char(globs(idx_hist,'value').value) newline];
+        end
+
+        history = [history now_char ' : created from : ' f.name ' datestamp : ' char(datetime(f.datenum, 'ConvertFrom', 'datenum', 'Format', 'yyyy-MM-dd HH:mm:ss'))];
         glob_all = [globs; cell2table({deployment, 'history', 'STRING', history}, 'VariableNames', var_names)];
         glob_all = [glob_all; cell2table({deployment, 'date_created', 'STRING', now_char_nc}, 'VariableNames', var_names)];
 
@@ -160,7 +166,7 @@ function gen_trap_netcdf(data_file)
 
 
         %%%% add in sample specific comments
-        if (data.metadata_depth == d_u(didx))
+        if (any(data.metadata_depth == d_u(didx)))
             comment_sample = string(data.sample(strcmp(data.metadata, 'comment_sample')));
     
             glob_all = [glob_all; cell2table({deployment, 'comment_sample', 'STRING', comment_sample}, 'VariableNames', var_names)];
@@ -175,6 +181,7 @@ function gen_trap_netcdf(data_file)
         mooring = regexp(deployment{1}, '[^-]*', 'match', 'once');
         fn = ['IMOS_DWM-SOTS_KF_' start_time '_' mooring '_FV01_' deployment{1} '-' inst '-' num2str(d) 'm_END-' end_time '_C-' create_time '.nc'];
         ncid = netcdf.create([f.folder '/' fn], cmode);
+        disp(['output file ' fn])
 
         % sort the attributes
         [a, gl_idx] = sort(lower(glob_all.name));
@@ -271,16 +278,16 @@ function gen_trap_netcdf(data_file)
         aux_vars = '';
 
         for var_name = data.Properties.VariableNames(use_vars) 
-            disp(['working on ' var_name])
+            % disp(['working on ' var_name])
             if ~startsWith(var_name, vn, 'IgnoreCase',true)
 
                 % save the aux var list to the last variable
                 % variable qc and uncertainty must follow variable data in sheet
                 if (varid ~= -1)
-                    disp(aux_vars)
-                    disp(size(aux_vars))
+                    % disp(aux_vars)
+                    % disp(size(aux_vars))
                     if (size(aux_vars, 2) > 1)
-                        disp(['adding ' aux_vars])
+                        % disp(['adding ' aux_vars])
                         netcdf.putAtt(ncid, varid, "ancillary_variables", aux_vars);            
                     end
                 end
@@ -297,14 +304,14 @@ function gen_trap_netcdf(data_file)
 
                 % save name for if next variable is a QC variable
                 vn = var_name{1};
-                ln = vn
+                ln = vn;
 
                 % add metadata
                 for i = 1:size(data.metadata,1)
                     if ~isempty(data.metadata{i}) && (isnan(data.metadata_depth(i)) || (data.metadata_depth(i) == d))
                         if (~isempty(data.(var_name{1}){i}))
                             if (~isempty(data.(var_name{1}){i}) || ~isnan(data.(var_name{1}){i}))
-                                %disp(data.(var_name{1}){i})
+                                % disp(data.(var_name{1}){i})
                                 metadata_value = data.(var_name{1}){i};
                                 if ((strcmp(data.metadata{i}, 'valid_max') == 1) || (strcmp(data.metadata{i}, 'valid_min') == 1))
                                     metadata_value = single(str2double(metadata_value));
@@ -320,7 +327,7 @@ function gen_trap_netcdf(data_file)
                 netcdf.putAtt(ncid, varid, 'coordinates', 'TIME LATITUDE LONGITUDE NOMINAL_DEPTH');
 
             else
-                disp('aux variable');
+                % disp('aux variable');
                 if (endsWith(var_name{1}, 'qc', 'IgnoreCase', true))
                     if (size(aux_vars,2) > 1)
                         aux_vars = [aux_vars ' '];
@@ -356,7 +363,7 @@ function gen_trap_netcdf(data_file)
                         if ~isempty(data.metadata{i}) 
                             if (~isempty(data.(var_name{1}){i}))
                                 if (~isempty(data.(var_name{1}){i}) || ~isnan(data.(var_name{1}){i}))
-                                    disp(data.(var_name{1}){i})
+                                    % disp(data.(var_name{1}){i})
                                     metadata_value = data.(var_name{1}){i};
                                     netcdf.putAtt(ncid, varid_qc, data.metadata{i}, metadata_value);
                                 end
@@ -371,16 +378,16 @@ function gen_trap_netcdf(data_file)
                     var_ids(var_n) = varid_qc;
                 end
             end % if (variable ends with qc)
-            %disp(var_ids(var_n))
+            % disp(var_ids(var_n))
             var_n = var_n + 1;
         end
 
         % add the aux var to the last variable
         if (varid ~= -1)
-            disp(aux_vars)
-            disp(size(aux_vars))
+            % disp(aux_vars)
+            % disp(size(aux_vars))
             if (size(aux_vars, 2) > 1)
-                disp(['adding ' aux_vars])
+                % disp(['adding ' aux_vars])
                 netcdf.putAtt(ncid, varid, "ancillary_variables", aux_vars);            
             end
         end
@@ -413,7 +420,7 @@ function gen_trap_netcdf(data_file)
         next_qc = 0;     
         var_n = 1;   
         for var_name = data.Properties.VariableNames(use_vars)
-            disp(var_name)
+            % disp(var_name)
             vn = var_name{1};
             var_data_raw = data.(vn)(sample_msk);
             if iscell(var_data_raw)
