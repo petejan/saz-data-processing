@@ -27,7 +27,7 @@ clear data_files
 %data_files{1}   = 'raw_data/2021_saz23_47_sed_ver1.xlsx';
 %data_files{1}   = 'raw_data/2016_saz18_47_sed.xlsx';
 %data_files{1}   = 'raw_data/2016_saz18_47_sed_CWE_ver8.xlsx';
-data_files{1} = 'raw_data/2023_saz25_47_sed.xlsx';
+data_files{1} = 'raw_data/1998_saz2_sed_CWE_ver6.xls';
 %data_files{1} ='C:\Users\wyn028\OneDrive - University of Tasmania\sediment trap lab proc\2022_saz24\2022_saz24_47_sed_CWE_QC.xlsx';
 
 
