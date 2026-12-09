@@ -6,29 +6,28 @@ clear data_files
 
 
 %data_files{1}   = 'raw_data/1997_saz1_sed.xls';
-%data_files{2}   = 'raw_data/1998_saz2_sed.xls';
 %data_files{1}   = 'raw_data/1998_saz2_sed_CWE_ver6.xls';
 %data_files{3}   = 'raw_data/1999_saz3_sed.xls';
 %data_files{4}   = 'raw_data/2000_saz4_sed.xls';
 %data_files{5}   = 'raw_data/2003_saz7_sed.xls';
 %data_files{6}   = 'raw_data/2005_saz9_sed.xls';
 %data_files{7}   = 'raw_data/2008_saz11_45_sed.xls';
-%data_files{8}   = 'raw_data/2009_saz12_47_sed.xls';
+%data_files{1}   = 'raw_data/2009_saz12_47_sed_CWE_ver6.xls';
 %data_files{9}   = 'raw_data/2010_saz13_47_sed.xls';
 %data_files{10}  = 'raw_data/2011_saz14_47_sed.xls';
-%data_files{11}  = 'raw_data/2012_saz15_47_sed.xls';
-%data_files{12}  = 'raw_data/2013_saz16_47_sed.xls';
+%data_files{1}  = 'raw_data/2012_saz15_47_sed_CWE_ver9.xls';
+%data_files{1}  = 'raw_data/2013_saz16_47_sed_CWE_ver8.xls';
 %data_files{1}   = 'raw_data/2013_saz16_47_sed_CWE_ver7.xls';
-%data_files{13}  = 'raw_data/2015_saz17_47_sed.xls';
-%data_files{1}   = 'raw_data/2015_saz17_47_sed_CWE_2019_ver7.xls';
+%data_files{1}   = 'raw_data/2015_saz17_47_sed_CWE_2019_ver8.xls';
 %data_files{14}  = 'raw_data/2016_saz18_47_sed.xlsx';
 %data_files{1}   = 'raw_data/2016_saz18_47_sed_CWE_ver8.xlsx';
-%data_files{15}  = 'raw_data/2017_saz19_46_sed.xlsx';
+%data_files{1}  = 'raw_data/2017_saz19_46_sed_CWE_ver9.xlsx';
 %data_files{16}  = 'raw_data/2018_saz20_47_sed.xlsx';
 %data_files{17}  = 'raw_data/2019_saz21_47_sed.xlsx';
+data_files{1}   = 'raw_data/2020_saz22_47_sed_ver2.xlsx';
 %data_files{1}   = 'raw_data/2021_saz23_47_sed_ver1.xlsx';
 %data_files{1}   = 'raw_data/2022_saz24_47_sed_CWE_QC.xlsx';
-data_files{1}   = 'raw_data/2022_saz24_47_sed_CWE_QC_ver2.xlsx';
+%data_files{1}   = 'raw_data/2022_saz24_47_sed_CWE_QC_ver2.xlsx';
 %data_files{1}   = 'raw_data/2023_saz25_47_sed.xlsx';
 %data_files{1}   = 'C:\Users\wyn028\OneDrive - University of Tasmania\sediment trap lab proc\2022_saz24\2022_saz24_47_sed_CWE_QC.xlsx';
 
