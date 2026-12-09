@@ -240,7 +240,7 @@ for depth in unique_depths:
                 var_unc[:] = depth_sample_df[sample_hdr].values
 
             else:
-                print("Create variable", sample_hdr)
+                # print("Create variable", sample_hdr)
                 var = ds.createVariable(sample_hdr, "f4", ("TIME",), fill_value=np.nan)
 
                 # add variable metadata
@@ -248,7 +248,8 @@ for depth in unique_depths:
                 # TODO: sample metadata data goes into globals
                 for (index, md) in metadata_df.iterrows():
                     if isinstance(md.metadata, str) and str(md[sample_hdr]) != 'nan':
-                        print(" ", md.metadata, metadata_df[sample_hdr][index], type(md[sample_hdr]))
+                        md_value = md[sample_hdr]
+                        #print(" ", md.metadata, md_value, type(md[sample_hdr]))
                         if isinstance(md[sample_hdr], str):
                             var.setncattr(md.metadata, md[sample_hdr])
                         if isinstance(md[sample_hdr], float):
@@ -262,4 +263,17 @@ for depth in unique_depths:
                 var.coordinates = "TIME LATITUDE LONGITUDE NOMINAL_DEPTH"
                 var[:] = depth_sample_df[sample_hdr].values
 
+        for (index, md) in metadata_df.iterrows():
+            if isinstance(md.metadata, str) and str(md.sample) != 'nan':
+                md_value = metadata_df['sample'][index]
+                #print(" global ", md.metadata, md_value, type(md_value))
+                if isinstance(md_value, str):
+                    ds.setncattr(md.metadata, md_value)
+                if isinstance(md_value, float):
+                    ds.setncattr(md.metadata, np.float32(md_value))
+                if isinstance(md_value, int):
+                    if md.metadata.startswith('valid'):
+                        ds.setncattr(md.metadata, np.float32(md_value))
+                    else:
+                        ds.setncattr(md.metadata, str(md_value))
 
