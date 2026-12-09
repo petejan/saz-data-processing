@@ -1,5 +1,4 @@
 import sys
-import re
 import os
 
 from datetime import datetime, timezone
@@ -21,7 +20,11 @@ deployment_data = pd.read_csv("deployment-data.csv")
 #print(deployment_data.head())
 
 # Load the Excel file of SAZ data
-df = pd.read_excel(sys.argv[1],  sheet_name="netCDF_format")
+file = sys.argv[1]
+try:
+    df = pd.read_excel(file,  sheet_name="netCDF_format")
+except ValueError:
+    df = pd.read_excel(file,  sheet_name="netcdf_format")
 
 # View the first 5 rows
 #print(df.head())
@@ -56,8 +59,8 @@ metadata = ~df.metadata.isna()
 
 metadata_df = df[metadata]
 
-print("metadata:")
-print(metadata_df.head())
+#print("metadata:")
+#print(metadata_df.head())
 
 now_utc = datetime.now(timezone.utc)
 ncTimeFormat = "%Y-%m-%dT%H:%M:%SZ"
@@ -67,7 +70,7 @@ deployment = metadata_df.iloc[2, 0]
 print("deployment:", deployment)
 
 this_deployment = deployment_data[deployment_data.cmdddname == deployment]
-print('this deployment', this_deployment)
+#print('this deployment', this_deployment)
 
 # make a file for each depth
 for depth in unique_depths:
@@ -96,7 +99,10 @@ for depth in unique_depths:
                 if isinstance(a.value, datetime):
                     ds.setncattr(a.name.strip(), a.value.strftime(ncTimeFormat))
                 else:
-                    ds.setncattr(a.name.strip(), a.value.strip())
+                    if isinstance(a.value, str):
+                        ds.setncattr(a.name.strip(), a.value.strip())
+                    else:
+                        ds.setncattr(a.name.strip(), str(a.value))
             elif a.type == "FLOAT":
                 ds.setncattr(a.name.strip(), float(a.value))
 
@@ -123,7 +129,7 @@ for depth in unique_depths:
     ds.geospatial_vertical_positive="down"
     ds.geospatial_vertical_units="metres"
 
-    ds.history="2025-10-17 03:43:52 : created from : 2023_saz25_47_sed.xlsx datestamp : 2025-10-17 14:16:58\n2026-12-01 00:53:49 : created from : 2023_saz25_47_sed.xlsx datestamp : 2026-12-01 10:48:05"
+    ds.history = datetime.now(timezone.utc).strftime("%y-%m-%d %H:%M:%S") + " processed from " + file + " by " + os.path.basename(__file__)
 
     ds.date_created=now_utc.strftime(ncTimeFormat)
 
@@ -263,21 +269,22 @@ for depth in unique_depths:
                 var.coordinates = "TIME LATITUDE LONGITUDE NOMINAL_DEPTH"
                 var[:] = depth_sample_df[sample_hdr].values
 
-        # place sample metadata into the globals
-        for (index, md) in metadata_df.iterrows():
-            if isinstance(md.metadata, str) and str(md.sample) != 'nan':
-                md_value = metadata_df['sample'][index]
-                md_depth = metadata_df['metadata_depth'][index]
-                #print('depth', md_depth)
-                if str(md_depth) == 'nan' or md_depth == depth:
-                    if isinstance(md_value, str):
-                        #print(" global ", md.metadata, type(md_value), md_depth)
-                        ds.setncattr(md.metadata, md_value)
-                    if isinstance(md_value, float):
+    # place sample metadata into the globals
+    sample_md = metadata_df[["metadata", "metadata_depth", "sample"]]
+    for index, md in sample_md.iterrows():
+        if isinstance(md.metadata, str) and str(md.sample) != 'nan' and str(md['metadata']).startswith('comment') and str(md['sample']) != 'nan':
+            md_value = md['sample']
+            md_depth = md['metadata_depth']
+            #print('depth', md_depth, depth)
+            if str(md_depth) == 'nan' or md_depth == depth:
+                #print(index, " global ", md.metadata, type(md_value), md_depth, md_value)
+                if isinstance(md_value, str):
+                    ds.setncattr(md.metadata, md_value)
+                if isinstance(md_value, float):
+                    ds.setncattr(md.metadata, np.float32(md_value))
+                if isinstance(md_value, int):
+                    if md.metadata.startswith('valid'):
                         ds.setncattr(md.metadata, np.float32(md_value))
-                    if isinstance(md_value, int):
-                        if md.metadata.startswith('valid'):
-                            ds.setncattr(md.metadata, np.float32(md_value))
-                        else:
-                            ds.setncattr(md.metadata, str(md_value))
+                    else:
+                        ds.setncattr(md.metadata, str(md_value))
 
