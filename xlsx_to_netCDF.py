@@ -266,14 +266,17 @@ for depth in unique_depths:
         for (index, md) in metadata_df.iterrows():
             if isinstance(md.metadata, str) and str(md.sample) != 'nan':
                 md_value = metadata_df['sample'][index]
-                #print(" global ", md.metadata, md_value, type(md_value))
-                if isinstance(md_value, str):
-                    ds.setncattr(md.metadata, md_value)
-                if isinstance(md_value, float):
-                    ds.setncattr(md.metadata, np.float32(md_value))
-                if isinstance(md_value, int):
-                    if md.metadata.startswith('valid'):
+                md_depth = metadata_df['metadata_depth'][index]
+                #print('depth', md_depth)
+                if md_depth == 'nan' or md_depth == depth:
+                    if isinstance(md_value, str):
+                        #print(" global ", md.metadata, type(md_value), md_depth)
+                        ds.setncattr(md.metadata, md_value)
+                    if isinstance(md_value, float):
                         ds.setncattr(md.metadata, np.float32(md_value))
-                    else:
-                        ds.setncattr(md.metadata, str(md_value))
+                    if isinstance(md_value, int):
+                        if md.metadata.startswith('valid'):
+                            ds.setncattr(md.metadata, np.float32(md_value))
+                        else:
+                            ds.setncattr(md.metadata, str(md_value))
 
