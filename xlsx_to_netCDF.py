@@ -171,6 +171,8 @@ for depth in unique_depths:
     var_nom.valid_max=12000.0
     var_nom.valid_min=-5.0
 
+    var_nom[:] = depth
+
     var_lat = ds.createVariable("LATITUDE", "d")
     var_lat.standard_name="latitude"
     var_lat.long_name="latitude of anchor"
@@ -208,7 +210,7 @@ for depth in unique_depths:
                 var_qc.quality_control_conventions="IMOS standard flags"
                 var_qc.valid_min=0
                 var_qc.valid_max=9
-                var_qc.flag_values=[0, 1, 2, 3, 4, 9]
+                var_qc.flag_values=np.array([0, 1, 2, 3, 4, 9], dtype='int8')
                 var_qc.flag_meanings="unknown good_data probably_good_data probably_bad_data bad_data missing_value"
 
                 super_var = ds.variables[sample_hdr.replace("_qc", "")]
@@ -232,10 +234,13 @@ for depth in unique_depths:
 
                 super_var.ancillary_variables = super_aux
 
+                var_unc.coordinates = "TIME LATITUDE LONGITUDE NOMINAL_DEPTH"
+                var_unc.units = super_var.units
+                var_unc.long_name = "uncertainty for " + super_var.long_name
                 var_unc[:] = depth_sample_df[sample_hdr].values
 
             else:
-                #print("Create variable", sample_hdr)
+                print("Create variable", sample_hdr)
                 var = ds.createVariable(sample_hdr, "f4", ("TIME",), fill_value=np.nan)
 
                 # add variable metadata
@@ -243,12 +248,18 @@ for depth in unique_depths:
                 # TODO: sample metadata data goes into globals
                 for (index, md) in metadata_df.iterrows():
                     if isinstance(md.metadata, str) and str(md[sample_hdr]) != 'nan':
-                        #print(md.metadata, metadata_df[sample_hdr][index])
+                        print(" ", md.metadata, metadata_df[sample_hdr][index], type(md[sample_hdr]))
                         if isinstance(md[sample_hdr], str):
                             var.setncattr(md.metadata, md[sample_hdr])
                         if isinstance(md[sample_hdr], float):
                             var.setncattr(md.metadata, np.float32(md[sample_hdr]))
-
+                        if isinstance(md[sample_hdr], int):
+                            if md.metadata.startswith('valid'):
+                                var.setncattr(md.metadata, np.float32(md[sample_hdr]))
+                            else:
+                                var.setncattr(md.metadata, str(md[sample_hdr]))
+ 
+                var.coordinates = "TIME LATITUDE LONGITUDE NOMINAL_DEPTH"
                 var[:] = depth_sample_df[sample_hdr].values
 
 
