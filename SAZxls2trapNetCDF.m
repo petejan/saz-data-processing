@@ -14,7 +14,7 @@ clear data_files
 %data_files{7}   = 'raw_data/2008_saz11_45_sed.xls';
 %data_files{1}   = 'raw_data/2009_saz12_47_sed_CWE_ver6.xls';
 %data_files{9}   = 'raw_data/2010_saz13_47_sed.xls';
-data_files{10}  = 'raw_data/2011_saz14_47_sed_ver8.xls';
+data_files{1}  = 'raw_data/2011_saz14_47_sed_CWE_ver8.xlsx';
 %data_files{1}  = 'raw_data/2012_saz15_47_sed_CWE_ver9.xls';
 %data_files{1}  = 'raw_data/2013_saz16_47_sed_CWE_ver8.xls';
 %data_files{1}   = 'raw_data/2013_saz16_47_sed_CWE_ver7.xls';
